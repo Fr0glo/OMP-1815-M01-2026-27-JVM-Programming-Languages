@@ -2,6 +2,7 @@ package rescue
 
 import java.awt.BorderLayout
 import java.awt.GridLayout
+import java.io.File
 import javax.swing.DefaultListModel
 import javax.swing.JButton
 import javax.swing.JFrame
@@ -16,7 +17,8 @@ import javax.swing.SwingUtilities
 
 fun main() {
     SwingUtilities.invokeLater {
-        val centre = RescueCentre()
+        val centre = RescueCentre(File("wildlife-rescue.txt"))
+        centre.load()
         val frame = JFrame("Wildlife Rescue")
         frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
         val tabs = JTabbedPane()
@@ -24,6 +26,7 @@ fun main() {
         tabs.addTab("Facilities", facilitiesTab(centre))
         tabs.addTab("Equipment", equipmentTab(centre))
         tabs.addTab("Staff", staffTab(centre))
+        tabs.addTab("Animals", animalsTab(centre))
         frame.add(tabs)
         frame.setSize(860, 520)
         frame.setLocationRelativeTo(null)
@@ -109,10 +112,15 @@ private fun casesTab(centre: RescueCentre): JPanel {
     deleteButton.addActionListener {
         val chosen = rows.selectedIndex
         if (chosen < 0) return@addActionListener
-        centre.deleteCase(chosen)
+        val problem = centre.deleteCase(chosen)
+        if (problem != null) {
+            JOptionPane.showMessageDialog(deleteButton, problem)
+            return@addActionListener
+        }
         show(lines, centre.cases.map { it.summary() })
     }
 
+    show(lines, centre.cases.map { it.summary() })
     return screen(
         form(
             "Reference" to reference,
@@ -163,10 +171,15 @@ private fun facilitiesTab(centre: RescueCentre): JPanel {
     deleteButton.addActionListener {
         val chosen = rows.selectedIndex
         if (chosen < 0) return@addActionListener
-        centre.deleteFacility(chosen)
+        val problem = centre.deleteFacility(chosen)
+        if (problem != null) {
+            JOptionPane.showMessageDialog(deleteButton, problem)
+            return@addActionListener
+        }
         show(lines, centre.facilities.map { it.summary() })
     }
 
+    show(lines, centre.facilities.map { it.summary() })
     return screen(
         form(
             "Name" to name,
@@ -216,6 +229,7 @@ private fun equipmentTab(centre: RescueCentre): JPanel {
         show(lines, centre.equipment.map { it.summary() })
     }
 
+    show(lines, centre.equipment.map { it.summary() })
     return screen(
         form(
             "Type" to type,
@@ -259,12 +273,73 @@ private fun staffTab(centre: RescueCentre): JPanel {
         show(lines, centre.staff.map { it.summary() })
     }
 
+    show(lines, centre.staff.map { it.summary() })
     return screen(
         form(
             "Name" to name,
             "Role" to role,
             "Skills" to skills,
             "Availability" to availability
+        ),
+        rows,
+        addButton,
+        deleteButton
+    )
+}
+
+private fun animalsTab(centre: RescueCentre): JPanel {
+    val name = box()
+    val species = box()
+    val condition = box()
+    val care = box()
+    val resources = box()
+    val caseReference = box()
+    val facility = box()
+    val status = box()
+    val lines = DefaultListModel<String>()
+    val rows = JList(lines)
+    val addButton = JButton("Add")
+    val deleteButton = JButton("Delete selected")
+
+    addButton.addActionListener {
+        val problem = centre.addAnimal(
+            Animal(
+                name.text.trim(),
+                species.text.trim(),
+                condition.text.trim(),
+                care.text.trim(),
+                resources.text.trim(),
+                caseReference.text.trim(),
+                facility.text.trim(),
+                status.text.trim().ifBlank { "in care" }
+            )
+        )
+        if (problem != null) {
+            JOptionPane.showMessageDialog(addButton, problem)
+            return@addActionListener
+        }
+        clear(name, species, condition, care, resources, caseReference, facility, status)
+        show(lines, centre.animals.map { it.summary() })
+    }
+
+    deleteButton.addActionListener {
+        val chosen = rows.selectedIndex
+        if (chosen < 0) return@addActionListener
+        centre.deleteAnimal(chosen)
+        show(lines, centre.animals.map { it.summary() })
+    }
+
+    show(lines, centre.animals.map { it.summary() })
+    return screen(
+        form(
+            "Name" to name,
+            "Species" to species,
+            "Condition" to condition,
+            "Care requirements" to care,
+            "Resources" to resources,
+            "Case reference" to caseReference,
+            "Facility" to facility,
+            "Status" to status
         ),
         rows,
         addButton,

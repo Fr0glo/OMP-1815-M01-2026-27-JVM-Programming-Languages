@@ -12,7 +12,20 @@ data class RescueCase(
     val status: String,
     val notes: String
 ) {
-    fun summary() = "$reference  $species x$count  $location  [$status]"
+    fun summary() = "$reference  $date  $species x$count  $location  [$status]"
+}
+
+data class Animal(
+    val name: String,
+    val species: String,
+    val condition: String,
+    val care: String,
+    val resources: String,
+    val caseReference: String,
+    val facility: String,
+    val status: String
+) {
+    fun summary() = "$name ($species)  case $caseReference  facility ${facility.ifBlank { "none" }}  [$status]"
 }
 
 data class Facility(
