@@ -28,7 +28,10 @@ class RescueCentre(val file: File) {
                     RescueCase(fields[1], fields[2], fields[3], fields[4], fields[5].toInt(), fields[6], fields[7], fields[8], fields[9], fields[10])
                 )
                 "ANIMAL" -> animals.add(
-                    Animal(fields[1], fields[2], fields[3], fields[4], fields[5], fields[6], fields[7], fields[8])
+                    Animal(
+                        fields[1], fields[2], fields[3], fields[4], fields[5], fields[6], fields[7], fields[8],
+                        if (fields.size > 9) fields[9] else ""
+                    )
                 )
                 "FACILITY" -> facilities.add(
                     Facility(fields[1], fields[2], fields[3].toInt(), fields[4], fields[5])
@@ -50,7 +53,7 @@ class RescueCentre(val file: File) {
             lines.add(writeLine("CASE", item.reference, item.date, item.location, item.species, item.count.toString(), item.condition, item.assessment, item.requiredCare, item.status, item.notes))
         }
         for (item in animals) {
-            lines.add(writeLine("ANIMAL", item.name, item.species, item.condition, item.care, item.resources, item.caseReference, item.facility, item.status))
+            lines.add(writeLine("ANIMAL", item.name, item.species, item.condition, item.care, item.resources, item.caseReference, item.facility, item.status, item.skill))
         }
         for (item in facilities) {
             lines.add(writeLine("FACILITY", item.name, item.location, item.capacity.toString(), item.suitableSpecies, item.available))
@@ -163,10 +166,10 @@ class RescueCentre(val file: File) {
         cases.add(RescueCase("WR-441", "02/11/2025", "Greenwich Park", "Hedgehog", 1, "injured", "cut paw", "clean and rest", "in care", ""))
         cases.add(RescueCase("WR-467", "17/11/2025", "Blackheath", "Robin", 1, "grounded", "window strike", "quiet aviary", "open", ""))
         cases.add(RescueCase("WR-490", "23/11/2025", "Woolwich", "Fox", 1, "thin", "underweight", "food and fluids", "open", ""))
-        animals.add(Animal("H1", "Hedgehog", "injured", "warmth and rest", "heat lamp", "WR-104", "Small mammals", "in care"))
-        animals.add(Animal("F1", "Fox", "thin", "fluids", "quiet pen", "WR-188", "Fox pen", "in care"))
-        animals.add(Animal("H2", "Hedgehog", "cold", "heat", "heat lamp", "WR-344", "Small mammals", "in care"))
-        animals.add(Animal("R1", "Robin", "grounded", "quiet", "aviary", "WR-467", "Bird aviary", "in care"))
+        animals.add(Animal("H1", "Hedgehog", "injured", "warmth and rest", "Heat lamp", "WR-104", "Small mammals", "in care", "wildlife first aid"))
+        animals.add(Animal("F1", "Fox", "thin", "fluids", "Carrier", "WR-188", "Fox pen", "in care", "feeding"))
+        animals.add(Animal("H2", "Hedgehog", "cold", "heat", "Heat lamp", "WR-344", "Small mammals", "in care", "wildlife first aid"))
+        animals.add(Animal("R1", "Robin", "grounded", "quiet", "Carrier", "WR-467", "Bird aviary", "in care", "feeding"))
     }
 }
 

@@ -23,7 +23,8 @@ data class Animal(
     val resources: String,
     val caseReference: String,
     val facility: String,
-    val status: String
+    val status: String,
+    val skill: String
 ) {
     fun summary() = "$name ($species)  case $caseReference  facility ${facility.ifBlank { "none" }}  [$status]"
 }

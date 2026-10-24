@@ -54,10 +54,11 @@ private fun show(list: DefaultListModel<String>, lines: List<String>) {
     for (line in lines) list.addElement(line)
 }
 
-private fun screen(form: JPanel, rows: JList<String>, addButton: JButton, deleteButton: JButton): JPanel {
+private fun screen(form: JPanel, rows: JList<String>, addButton: JButton, deleteButton: JButton, matchButton: JButton? = null): JPanel {
     val buttons = JPanel()
     buttons.add(addButton)
     buttons.add(deleteButton)
+    if (matchButton != null) buttons.add(matchButton)
     val panel = JPanel(BorderLayout(8, 8))
     panel.add(form, BorderLayout.WEST)
     panel.add(JScrollPane(rows), BorderLayout.CENTER)
@@ -293,6 +294,7 @@ private fun animalsTab(centre: RescueCentre): JPanel {
     val condition = box()
     val care = box()
     val resources = box()
+    val skill = box()
     val caseReference = box()
     val facility = box()
     val status = box()
@@ -300,6 +302,7 @@ private fun animalsTab(centre: RescueCentre): JPanel {
     val rows = JList(lines)
     val addButton = JButton("Add")
     val deleteButton = JButton("Delete selected")
+    val matchButton = JButton("Find matches")
 
     addButton.addActionListener {
         val problem = centre.addAnimal(
@@ -311,15 +314,43 @@ private fun animalsTab(centre: RescueCentre): JPanel {
                 resources.text.trim(),
                 caseReference.text.trim(),
                 facility.text.trim(),
-                status.text.trim().ifBlank { "in care" }
+                status.text.trim().ifBlank { "in care" },
+                skill.text.trim()
             )
         )
         if (problem != null) {
             JOptionPane.showMessageDialog(addButton, problem)
             return@addActionListener
         }
-        clear(name, species, condition, care, resources, caseReference, facility, status)
+        clear(name, species, condition, care, resources, skill, caseReference, facility, status)
         show(lines, centre.animals.map { it.summary() })
+    }
+
+    matchButton.addActionListener {
+        val wantedSpecies = species.text.trim()
+        if (wantedSpecies.isBlank()) {
+            JOptionPane.showMessageDialog(matchButton, "Species is required.")
+            return@addActionListener
+        }
+        val places = centre.facilities.map { place ->
+            val used = centre.animals.count { it.facility.equals(place.name, ignoreCase = true) }
+            FacilityNeed(place.name, place.capacity - used, place.suitableSpecies)
+        }
+        val tools = centre.equipment.map { tool ->
+            EquipmentNeed(tool.type, tool.quantity, tool.availability)
+        }
+        val people = centre.staff.map { person ->
+            StaffNeed(person.name, person.skills, person.availability)
+        }
+        val found = Matcher.find(wantedSpecies, resources.text.trim(), skill.text.trim(), places, tools, people)
+        if (found.isEmpty()) {
+            JOptionPane.showMessageDialog(matchButton, "No matching resources.")
+        } else {
+            val text = found.joinToString("\n") { match ->
+                "${match.facility()} + ${match.equipment()} + ${match.staff()}"
+            }
+            JOptionPane.showMessageDialog(matchButton, text)
+        }
     }
 
     deleteButton.addActionListener {
@@ -337,12 +368,14 @@ private fun animalsTab(centre: RescueCentre): JPanel {
             "Condition" to condition,
             "Care requirements" to care,
             "Resources" to resources,
+            "Skill needed" to skill,
             "Case reference" to caseReference,
             "Facility" to facility,
             "Status" to status
         ),
         rows,
         addButton,
-        deleteButton
+        deleteButton,
+        matchButton
     )
 }
